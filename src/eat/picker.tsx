@@ -9,7 +9,7 @@ import { openStack, Page, SheetNav, StackHead } from './stack'
 import { loadFineli, searchFineli, fineliReady, fineliPreview, importFineli, FineliFood } from './fineli'
 import { OFFSearchPage, AIEstimatePage, choosePhoto, ScannerPage, aiRowNeedsKey } from './aiviews'
 
-export const num = (v: number) => (v === Math.round(v) ? String(whole(v)) : v.toFixed(1))
+export const num = (v: number) => (v === Math.round(v) ? String(whole(v)) : trim(v))
 export const macroLine = (m: Macros) => `${whole(m.kcal)} kcal · P ${whole(m.protein)} · C ${whole(m.carbs)} · F ${whole(m.fat)}`
 export const per100 = (f: { kcal: number; protein: number; carbs: number; fat: number; isLiquid: boolean }) =>
   `${whole(f.kcal)} kcal · P ${num(f.protein)} · C ${num(f.carbs)} · F ${num(f.fat)}  per 100 ${f.isLiquid ? 'ml' : 'g'}`

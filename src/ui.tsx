@@ -21,9 +21,37 @@ const icons: Record<string, any> = {
   wand: L.WandSparkles, leaf: L.Leaf, home: L.House, filter: L.Funnel, key: L.KeyRound, lock: L.Lock, alert: L.TriangleAlert,
   trend: L.TrendingUp, trendDown: L.TrendingDown, flat: L.ChartNoAxesCombined, egg: L.Egg, apple: L.Apple, coffee: L.Coffee,
   pie: L.ChartPie, body: L.PersonStanding, rosette: L.Award, smartphone: L.Smartphone, square: L.SquarePlus, eye: L.Eye,
-  scaleUp: L.Maximize2, mic: L.Mic, type: L.Type, cup: L.GlassWater, sliders: L.SlidersHorizontal, circleDots: L.CircleDot,
+  scaleUp: L.Maximize2, hourglass: L.Hourglass, mic: L.Mic, type: L.Type, cup: L.GlassWater, sliders: L.SlidersHorizontal, circleDots: L.CircleDot,
+}
+// Filled glyphs drawn after the iPhone app's SF Symbols, where Lucide has no close match.
+const gearPath = (() => {
+  const teeth = 8, c = 12, ro = 11, ri = 8.6, pts: string[] = []
+  for (let i = 0; i < teeth; i++) {
+    const a = (i / teeth) * Math.PI * 2, w = Math.PI / teeth
+    for (const [r, t] of [[ri, a - w * 0.62], [ro, a - w * 0.34], [ro, a + w * 0.34], [ri, a + w * 0.62]] as const)
+      pts.push(`${(c + r * Math.cos(t)).toFixed(2)} ${(c + r * Math.sin(t)).toFixed(2)}`)
+  }
+  return `M${pts.join('L')}Z M12 8.4a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2Z`
+})()
+const glyphs: Record<string, (size: number, cls?: string) => JSX.Element> = {
+  trayDown: (size, cls) => <svg class={cls} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5H6.5a2.5 2.5 0 0 0-2.5 2.5v10.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V7a2.5 2.5 0 0 0-2.5-2.5H16" /><path d="M12 3v11M8.2 10.4 12 14.2l3.8-3.8" /></svg>,
+  circlePlusFill: (size, cls) => <svg class={cls} width={size} height={size} viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="currentColor" /><path d="M12 7v10M7 12h10" stroke="var(--card)" stroke-width="2.2" stroke-linecap="round" /></svg>,
+  ellipsisCircle: (size, cls) => <svg class={cls} width={size} height={size} viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="currentColor" opacity="0.18" /><circle cx="7.4" cy="12" r="1.5" fill="currentColor" /><circle cx="12" cy="12" r="1.5" fill="currentColor" /><circle cx="16.6" cy="12" r="1.5" fill="currentColor" /></svg>,
+  checkCircleFill: (size, cls) => <svg class={cls} width={size} height={size} viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="currentColor" /><path d="M7.4 12.4l3.1 3.1 6.2-6.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>,
+  circleOutline: (size, cls) => <svg class={cls} width={size} height={size} viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.9" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>,
+  gearFill: (size, cls) => <svg class={cls} width={size} height={size} viewBox="0 0 24 24"><path d={gearPath} fill="currentColor" fill-rule="evenodd" /></svg>,
+  boltHeart: (size, cls) => (
+    <svg class={cls} width={size} height={size} viewBox="0 0 24 24">
+      <path d="M12 21.2C6.4 17 2.5 13.6 2.5 8.9 2.5 5.9 4.8 3.6 7.6 3.6c1.8 0 3.4.9 4.4 2.4 1-1.5 2.6-2.4 4.4-2.4 2.8 0 5.1 2.3 5.1 5.3 0 4.7-3.9 8.1-9.5 12.3Z" fill="currentColor" />
+      <path d="M13.2 6.6 8.6 13h3.1l-1 4.6 4.7-6.5h-3.1l.9-4.5Z" fill="var(--card)" />
+    </svg>
+  ),
+  playFill: (size, cls) => <svg class={cls} width={size} height={size} viewBox="0 0 24 24"><path d="M7 4.6v14.8c0 .8.9 1.3 1.6.9l12-7.4c.6-.4.6-1.4 0-1.8l-12-7.4C7.9 3.3 7 3.8 7 4.6Z" fill="currentColor" /></svg>,
+  flameFill: (size, cls) => <svg class={cls} width={size} height={size} viewBox="0 0 24 24"><path d="M12.2 2.2c.4 3-1 4.6-2.6 6.3C8 10.3 6.4 12.1 6.4 15c0 3.6 2.6 6.4 5.8 6.4s5.6-2.6 5.6-6.1c0-2.6-1.2-4.3-2.3-5.6-.2 1.4-.9 2.5-2 3 .5-3.3-.1-7.5-1.3-10.5Zm-.1 11.5c.9 1.1 2.2 2.2 2.2 4 0 1.3-1 2.3-2.2 2.3s-2.3-1-2.3-2.4c0-1.6 1.2-2.6 2.3-3.9Z" fill="currentColor" fill-rule="evenodd" /></svg>,
 }
 export function Icon({ name, size = 20, class: cls, fill, stroke = 2 }: { name: string; size?: number; class?: string; fill?: string; stroke?: number }) {
+  const g = glyphs[name]
+  if (g) return g(size, cls)
   const C = icons[name] ?? L.Circle
   return <C size={size} class={cls} fill={fill ?? 'none'} strokeWidth={stroke} />
 }
@@ -240,8 +268,18 @@ export function NavBar({ title, back = true, left, right }: { title?: ComponentC
   return (
     <div class="navbar">
       <div class="side">
-        {left ?? (back && <button class="navbtn" onClick={pop}><Icon name="chevronLeft" size={24} />{typeof back === 'string' ? back : ''}</button>)}
+        {left ?? (back && <button class="navbtn round" onClick={pop} aria-label="Back"><Icon name="chevronLeft" size={24} stroke={2.2} /></button>)}
       </div>
+      <div class="title">{title}</div>
+      <div class="side right">{right}</div>
+    </div>
+  )
+}
+/** The top of a tab's first screen: a centred title, or none, with round glass buttons. */
+export function TopBar({ title, left, right }: { title?: ComponentChildren; left?: ComponentChildren; right?: ComponentChildren }) {
+  return (
+    <div class="topbar">
+      <div class="side">{left}</div>
       <div class="title">{title}</div>
       <div class="side right">{right}</div>
     </div>
@@ -253,12 +291,12 @@ export function NavBar({ title, back = true, left, right }: { title?: ComponentC
 export function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
   return <button class={'toggle' + (on ? ' on' : '')} role="switch" aria-checked={on} onClick={() => onChange(!on)} />
 }
-export function Stepper({ value, onChange, min = -Infinity, max = Infinity, step = 1, format }: { value: number; onChange: (v: number) => void; min?: number; max?: number; step?: number; format?: (v: number) => string }) {
+export function Stepper({ value, onChange, min = -Infinity, max = Infinity, step = 1, format, bare }: { value: number; onChange: (v: number) => void; min?: number; max?: number; step?: number; format?: (v: number) => string; bare?: boolean }) {
   return (
     <span class="stepper">
-      <button onClick={() => onChange(Math.max(min, Math.round((value - step) * 1000) / 1000))} disabled={value <= min}><Icon name="minus" size={18} /></button>
-      <span class="num">{format ? format(value) : value}</span>
-      <button onClick={() => onChange(Math.min(max, Math.round((value + step) * 1000) / 1000))} disabled={value >= max}><Icon name="plus" size={18} /></button>
+      <button onClick={() => onChange(Math.max(min, Math.round((value - step) * 1000) / 1000))} disabled={value <= min} aria-label="Less"><Icon name="minus" size={20} stroke={2.2} /></button>
+      {bare ? <span class="sep" /> : <span class="num">{format ? format(value) : value}</span>}
+      <button onClick={() => onChange(Math.min(max, Math.round((value + step) * 1000) / 1000))} disabled={value >= max} aria-label="More"><Icon name="plus" size={20} stroke={2.2} /></button>
     </span>
   )
 }
@@ -297,6 +335,9 @@ export function Ring({ value, size = 120, stroke = 12, color = 'var(--olive)', t
   return (
     <div class="ring-wrap" style={{ width: size, height: size }}>
       <svg width={size} height={size} style="transform:rotate(-90deg)">
+        {color.startsWith('url(#oliveGradient') && (
+          <defs><linearGradient id="oliveGradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3E442A" /><stop offset="1" stop-color="#656D4A" /></linearGradient></defs>
+        )}
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} stroke-width={stroke} />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} stroke-width={stroke} stroke-linecap="round"
           stroke-dasharray={`${c * v} ${c}`} style="transition:stroke-dasharray .4s" />
@@ -388,6 +429,38 @@ export function NumInput({ value, onChange, decimals = 1, class: cls, placeholde
         else if (t.trim() === '') onChange(0)
       }}
       onBlur={() => setText(null)} />
+  )
+}
+
+/** A button that also notices a long press (for hold-and-drag), like the iPhone app's template cards. */
+export function HoldButton({ onTap, onHold, children, class: cls, style }: { onTap: () => void; onHold: (e: PointerEvent) => void; children: ComponentChildren; class?: string; style?: string }) {
+  const t = useRef<{ timer: number; held: boolean; x: number; y: number } | null>(null)
+  const down = (e: PointerEvent) => {
+    const ev = e
+    const state = { timer: 0, held: false, x: e.clientX, y: e.clientY }
+    state.timer = window.setTimeout(() => {
+      state.held = true
+      navigator.vibrate?.(10)
+      const block = (te: TouchEvent) => te.preventDefault()
+      document.addEventListener('touchmove', block, { passive: false })
+      const done = () => { document.removeEventListener('touchmove', block); window.removeEventListener('pointerup', done); window.removeEventListener('pointercancel', done) }
+      window.addEventListener('pointerup', done)
+      window.addEventListener('pointercancel', done)
+      onHold(ev)
+    }, 380)
+    t.current = state
+  }
+  const moveTo = (e: PointerEvent) => {
+    const s = t.current
+    if (s && !s.held && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 8) { clearTimeout(s.timer); t.current = null }
+  }
+  const up = () => { const s = t.current; if (s) clearTimeout(s.timer) }
+  const click = () => { const s = t.current; t.current = null; if (!s?.held) onTap() }
+  return (
+    <button class={'holdable ' + (cls ?? '')} style={style} onPointerDown={e => down(e as unknown as PointerEvent)} onPointerMove={e => moveTo(e as unknown as PointerEvent)}
+      onPointerUp={up} onPointerCancel={up} onClick={click} onContextMenu={e => e.preventDefault()}>
+      {children}
+    </button>
   )
 }
 

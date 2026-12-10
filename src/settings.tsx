@@ -25,7 +25,7 @@ function Settings({ close }: { close: () => void }) {
         <div class="card">
           <div class="hstack">
             <b class="num grow" style="font-size:28px">{restText(st.restSeconds)}</b>
-            <Stepper value={st.restSeconds} min={15} max={1200} step={15} onChange={v => update(s => { s.settings.restSeconds = v })} format={() => ''} />
+            <Stepper bare value={st.restSeconds} min={15} max={1200} step={15} onChange={v => update(s => { s.settings.restSeconds = v })} format={() => ''} />
           </div>
           <div class="hstack" style="margin-top:12px;gap:6px">
             {[60, 90, 120, 180, 300].map(sec => (
@@ -39,7 +39,7 @@ function Settings({ close }: { close: () => void }) {
         <div class="section-label">Weekly goal</div>
         <div class="card hstack">
           <b class="num grow" style="font-size:20px">{st.weeklyGoal} workout{st.weeklyGoal === 1 ? '' : 's'} a week</b>
-          <Stepper value={st.weeklyGoal} min={1} max={7} onChange={v => update(s => { s.settings.weeklyGoal = v })} format={() => ''} />
+          <Stepper bare value={st.weeklyGoal} min={1} max={7} onChange={v => update(s => { s.settings.weeklyGoal = v })} format={() => ''} />
         </div>
 
         <div class="section-label">AI</div>

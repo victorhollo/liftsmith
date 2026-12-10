@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks'
 import { S, Exercise, ID, update, useStore, newId, exOf, isCardio, counts, finishedWorkouts } from './model'
 import { allMuscles, history, strength, suggestion, setText, duration, pace, maxWeight, maxReps, thin, setsFor, recomputePRs, SessionPoint } from './stats'
 import { fmt, dayMonth, dayMonthYear } from './util'
-import { Icon, NavBar, Card, CardTitle, SearchField, Seg, Toggle, openSheet, SheetHead, SheetBody, actionSheet, push, pop } from './ui'
+import { Icon, NavBar, TopBar, Card, CardTitle, SearchField, Seg, Toggle, openSheet, SheetHead, SheetBody, actionSheet, push, pop } from './ui'
 import { LineChart, Legend, Range, ranges, rangeStart, LinePoint } from './chart'
 import { searchList } from './search'
 
@@ -15,10 +15,7 @@ export function ExercisesTab() {
   const muscles = [...allMuscles, ...[...new Set(all.map(e => e.muscle))].filter(m => !allMuscles.includes(m)).sort()]
   return (
     <div class="screen">
-      <div class="hstack" style="margin-top:6px">
-        <h1 class="bigtitle grow">Exercises</h1>
-        <button class="iconbtn filled" onClick={() => openAddExercise('', e => push(() => <ExerciseDetail id={e.id} />))} aria-label="Add exercise"><Icon name="plus" /></button>
-      </div>
+      <TopBar title="Exercises" right={<button class="navbtn round" onClick={() => openAddExercise('', e => push(() => <ExerciseDetail id={e.id} />))} aria-label="Add exercise"><Icon name="plus" size={24} /></button>} />
       <SearchField value={q} onInput={setQ} placeholder="Search" />
       {shown.length === 0 && <div class="empty">No “{q.trim()}”</div>}
       {q.trim()

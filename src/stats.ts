@@ -1,6 +1,6 @@
 // Training maths: records, suggestions, warm-ups, levels, streaks, recovery, plateaus, supersets and badges.
 import { S, Workout, WSet, Exercise, ID, exOf, counts, isCardio, finishedWorkouts, memo, Template, Weight } from './model'
-import { fmt, weekStart, addDays, DAY, HOUR, now, maxBy, by } from './util'
+import { fmt, thousands, weekStart, addDays, DAY, HOUR, now, maxBy, by } from './util'
 
 export const allMuscles = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Legs', 'Core', 'Cardio']
 export const recoveryMuscles = allMuscles.filter(m => m !== 'Cardio')

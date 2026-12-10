@@ -33,23 +33,40 @@ export function addMonths(t: number, n: number): number {
 }
 export const sameDay = (a: number, b: number) => startOfDay(a) === startOfDay(b)
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const LONGDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+// Like the iPhone app: English words, the phone's region for the order and marks ("9. Dec", "20.08", "82,5").
+function regionOf(): string {
+  try {
+    const loc = new Intl.Locale(Intl.DateTimeFormat().resolvedOptions().locale)
+    return (loc.maximize().region ?? '').toUpperCase()
+  } catch { return '' }
+}
+const REGION = regionOf()
+export const LOCALE = (() => { try { return Intl.getCanonicalLocales(REGION ? `en-${REGION}` : 'en')[0] } catch { return 'en' } })()
+const dfs = new Map<string, Intl.DateTimeFormat>()
+function df(o: Intl.DateTimeFormatOptions): (t: number) => string {
+  const key = JSON.stringify(o)
+  return t => {
+    let f = dfs.get(key)
+    if (!f) { f = new Intl.DateTimeFormat(LOCALE, o); dfs.set(key, f) }
+    return f.format(new Date(t))
+  }
+}
 
-/** "12 Mar" */
-export const dayMonth = (t: number) => { const d = new Date(t); return `${d.getDate()} ${MONTHS[d.getMonth()]}` }
-/** "12 Mar 2026" */
-export const dayMonthYear = (t: number) => { const d = new Date(t); return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` }
-/** "Mar" */
-export const monthName = (t: number) => MONTHS[new Date(t).getMonth()]
-export const monthYear = (t: number) => { const d = new Date(t); return `${MONTHS[d.getMonth()]} ${d.getFullYear()}` }
-export const weekdayShort = (t: number) => DAYS[new Date(t).getDay()]
-export const weekdayLong = (t: number) => LONGDAYS[new Date(t).getDay()]
-/** "Tue 12 Mar" */
-export const shortDate = (t: number) => `${weekdayShort(t)} ${dayMonth(t)}`
-/** "14:05" */
-export const time = (t: number) => { const d = new Date(t); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}` }
+/** "9. Dec" */
+export const dayMonth = df({ day: 'numeric', month: 'short' })
+/** "9. Dec 2026" */
+export const dayMonthYear = df({ day: 'numeric', month: 'short', year: 'numeric' })
+/** "Dec" */
+export const monthName = df({ month: 'short' })
+export const monthYear = df({ month: 'short', year: 'numeric' })
+export const weekdayShort = df({ weekday: 'short' })
+export const weekdayLong = df({ weekday: 'long' })
+/** "Wed 9. Dec" */
+export const shortDate = df({ weekday: 'short', day: 'numeric', month: 'short' })
+/** "Wednesday 9. Dec at 20.08" */
+export const longDateTime = df({ weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+/** "20.08" or "8:08 PM", as the phone shows time. */
+export const time = df({ hour: 'numeric', minute: '2-digit' })
 /** Today / Yesterday / Tue 12 Mar (or with year if not this year). */
 export function relDay(t: number): string {
   const today = startOfDay(now())
@@ -75,21 +92,38 @@ export function toTimeInput(t: number): string {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
-/** 0–1 decimals, like "82.5". */
+// Numbers follow the phone's region, like the iPhone app: "82,5" and "1 120" in Finland.
+const nf = new Map<string, Intl.NumberFormat>()
+function intl(min: number, max: number, group = true): Intl.NumberFormat {
+  const key = `${min}-${max}-${group}`
+  let f = nf.get(key)
+  if (!f) { f = new Intl.NumberFormat(undefined, { minimumFractionDigits: min, maximumFractionDigits: max, useGrouping: group }); nf.set(key, f) }
+  return f
+}
+/** The region's decimal mark ("," or "."). */
+export const decimalMark = intl(1, 1).formatToParts(1.5).find(p => p.type === 'decimal')?.value ?? '.'
+/** Fixed decimals in the region's style ("0,54"). */
+export function fixed(n: number, d: number): string { return intl(d, d).format(isFinite(n) ? n : 0).replace('-', '−') }
+/** 0–1 decimals, like "82,5". */
 export function fmt(n: number): string {
   if (!isFinite(n)) return '0'
-  const r = Math.round(n * 10) / 10
-  return Number.isInteger(r) ? String(r) : r.toFixed(1)
+  return intl(0, 1).format(Math.round(n * 10) / 10)
 }
-/** Up to `d` decimals, trailing zeros dropped. */
+/** Up to `d` decimals, trailing zeros dropped, no grouping (safe to put back in a text field). */
 export function trim(n: number, d = 1): string {
+  if (!isFinite(n)) return '0'
+  const p = 10 ** d
+  return intl(0, d, false).format(Math.round(n * p) / p)
+}
+/** For stored data: "82.5" whatever the region. */
+export function rawTrim(n: number, d = 1): string {
   if (!isFinite(n)) return '0'
   const p = 10 ** d
   return String(Math.round(n * p) / p)
 }
-/** 12 345 with a thin space. */
+/** "12 345" in the region's grouping. */
 export function thousands(n: number): string {
-  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+  return intl(0, 0).format(Math.round(isFinite(n) ? n : 0))
 }
 export const whole = (v: number) => (isFinite(v) ? Math.round(Math.max(-1e12, Math.min(1e12, v))) : 0)
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))

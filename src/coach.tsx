@@ -5,12 +5,12 @@ import {
   activityLevels, gainChoices, currentTargets, latestWeight, weeklyRate, verdict, strengthChange, weightChange, lifts, Targets,
 } from './stats'
 import { Macros, zero, add, scale, entryMacros } from './nutrition'
-import { DAY, startOfDay, addDays, now, thousands, weekdayLong, weekdayShort, dayMonth, whole } from './util'
+import { fixed, DAY, startOfDay, addDays, now, thousands, weekdayLong, weekdayShort, dayMonth, whole } from './util'
 import { Icon, NavBar, Card, CardTitle, Seg, Stepper, openSheet, SheetHead, SheetBody, push, toast } from './ui'
 import { BarChart } from './chart'
 
-const signed = (v: number, digits: number) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(digits).replace('.', ',')
-const num = (v: number, digits: number) => v.toFixed(digits).replace('.', ',')
+const signed = (v: number, digits: number) => (v > 0 ? '+' : v < 0 ? '−' : '') + fixed(Math.abs(v), digits)
+const num = (v: number, digits: number) => fixed(v, digits)
 const recentlyChanged = () => now() - S.settings.bulkAdjustDate * 1000 < 14 * DAY
 
 // MARK: Bulk coach card (Progress tab)
@@ -111,8 +111,8 @@ function BulkGoal({ close }: { close: () => void }) {
         <div class="section-label">About you</div>
         <div class="list">
           <div class="formrow"><label>Sex</label><Seg options={['m', 'f'] as const} value={s.bulkMale ? 'm' : 'f'} onChange={v => set(x => { x.bulkMale = v === 'm' })} labels={v => (v === 'm' ? 'Male' : 'Female')} /></div>
-          <div class="formrow"><label>Age: {s.bulkAge}</label><Stepper value={s.bulkAge} min={14} max={80} onChange={v => set(x => { x.bulkAge = v })} /></div>
-          <div class="formrow"><label>Height: {s.bulkHeight} cm</label><Stepper value={s.bulkHeight} min={130} max={220} onChange={v => set(x => { x.bulkHeight = v })} /></div>
+          <div class="formrow"><label>Age: {s.bulkAge}</label><Stepper bare value={s.bulkAge} min={14} max={80} onChange={v => set(x => { x.bulkAge = v })} /></div>
+          <div class="formrow"><label>Height: {s.bulkHeight} cm</label><Stepper bare value={s.bulkHeight} min={130} max={220} onChange={v => set(x => { x.bulkHeight = v })} /></div>
           <div class="formrow">
             <label>Activity</label>
             <select value={String(s.bulkActivity)} onChange={e => set(x => { x.bulkActivity = Number((e.target as HTMLSelectElement).value) })}>

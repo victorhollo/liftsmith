@@ -4,7 +4,7 @@ import { S, Food, Recipe, ID, update, useStore, newId, foodOf, recipeOf, memo } 
 import { Macros, foodMacros, total, scale, perServing, describe, methodSteps, recipeNote, recipeTags, tagGroups, tagLabel, meals, namedUnits, Unit } from '../nutrition'
 import { query, haystack, padded, searchList } from '../search'
 import { clearDeadLinks } from '../seed'
-import { trim, whole, now, startOfDay, toDateInput, fromDateInput } from '../util'
+import { fixed, trim, whole, now, startOfDay, toDateInput, fromDateInput } from '../util'
 import { Icon, Card, NavBar, SearchField, SheetBody, SheetHead, Seg, Stepper, Toggle, actionSheet, confirmDialog, openSheet, push, pop, toast } from '../ui'
 import { beep, unlockAudio } from '../timer'
 import { openStack, SheetNav, StackHead } from './stack'
@@ -13,7 +13,7 @@ import { addEntry } from './diary'
 import { openRecipeIdeas } from './ideas'
 
 const mealForNow = () => { const h = new Date().getHours(); return h < 11 ? 0 : h < 16 ? 1 : h < 21 ? 2 : 3 }
-const g1 = (v: number) => (v === Math.round(v) ? String(whole(v)) : v.toFixed(1))
+const g1 = (v: number) => (v === Math.round(v) ? String(whole(v)) : fixed(v, 1))
 const amountText = (food: Food | undefined, grams: number) => (food ? describe(food, grams) : `${g1(grams)} g`)
 const sortedIngredients = (r: Recipe) => [...r.ingredients].sort((a, b) => a.order - b.order)
 
@@ -340,7 +340,7 @@ function RecipeEditor({ nav, recipe, onSaved }: { nav: SheetNav; recipe?: Recipe
           </button>
         </div>
         <div class="list">
-          <div class="formrow"><label>Makes {servings} serving{servings === 1 ? '' : 's'}</label><Stepper value={servings} min={1} max={20} onChange={setServings} /></div>
+          <div class="formrow"><label>Makes {servings} serving{servings === 1 ? '' : 's'}</label><Stepper bare value={servings} min={1} max={20} onChange={setServings} /></div>
           {lines.length > 0 && <div class="formrow caption">Per serving: {macroLine(scale(sum, 1 / servings))}</div>}
         </div>
         <div class="section-label">Method (one step per line)</div>
@@ -443,7 +443,7 @@ function ScaleSheet({ r, close }: { r: Recipe; close: () => void }) {
             <>
               <div style="font-family:var(--round);font-size:26px;margin:4px 0">{whole(scaled.kcal)} kcal</div>
               <div class="small">Protein {whole(scaled.protein)} g · Carbs {whole(scaled.carbs)} g · Fat {whole(scaled.fat)} g</div>
-              <div class="caption" style="margin-top:4px">{factor.toFixed(2)} times the recipe</div>
+              <div class="caption" style="margin-top:4px">{fixed(factor, 2)} times the recipe</div>
               {!usable && <div class="caption red" style="margin-top:4px">That is too far from this recipe. Pick a closer target.</div>}
             </>
           )}

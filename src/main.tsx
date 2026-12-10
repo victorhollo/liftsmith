@@ -15,6 +15,10 @@ async function start() {
   }
   const seeded = seed()
   clearDeadLinks()
+  if (import.meta.env.DEV && location.search.includes('demo')) {
+    const { seedDemo } = await import('./demo')
+    seedDemo(location.search.includes('active'))
+  }
   touch()
   if (seeded) saveNow()
   render(<><App /><Overlays /></>, root)

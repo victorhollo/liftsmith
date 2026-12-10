@@ -11,10 +11,10 @@ import {
 } from './stats'
 import {
   DAY, now, startOfDay, addDays, weekStart, monthStart, addMonths, monthName, dayMonth, dayMonthYear, weekdayLong,
-  time, fmt, thousands, plural, pickFile, shrinkImage, by,
+  time, longDateTime, fmt, fixed, thousands, plural, pickFile, shrinkImage, by,
 } from './util'
 import {
-  Icon, NavBar, Card, CardTitle, Seg, Bar, Wheel, openSheet, SheetHead, SheetBody, actionSheet, confirmDialog, promptDialog,
+  Icon, NavBar, TopBar, Card, CardTitle, Seg, Bar, Wheel, openSheet, SheetHead, SheetBody, actionSheet, confirmDialog, promptDialog,
   alertDialog, push, pop,
 } from './ui'
 import { LineChart, BarChart, Range, ranges, rangeStart } from './chart'
@@ -28,10 +28,8 @@ export function ProgressTab() {
   useStore()
   return (
     <div class="screen">
-      <div class="hstack" style="margin-top:6px">
-        <h1 class="bigtitle grow">Progress</h1>
-        <button class="iconbtn" onClick={() => push(() => <History />)} aria-label="Workout history"><Icon name="clock" /></button>
-      </div>
+      <TopBar right={<button class="navbtn round" onClick={() => push(() => <History />)} aria-label="Workout history"><Icon name="clock" size={22} /></button>} />
+      <h1 class="bigtitle">Progress</h1>
       <LevelCard />
       <Card onClick={() => push(() => <History />)}>
         <div class="hstack">
@@ -490,7 +488,7 @@ function LogWeight({ close }: { close: () => void }) {
   return (
     <SheetBody>
       <h3 class="center" style="font-size:19px;margin:8px 0 12px">Body weight</h3>
-      <div class="wheels"><Wheel values={values} index={i} onChange={setI} format={v => (v / 10).toFixed(1).replace('.', ',')} label="kg" /></div>
+      <div class="wheels"><Wheel values={values} index={i} onChange={setI} format={v => fixed(v / 10, 1)} label="kg" /></div>
       <button class="btn mt" onClick={save}>Save</button>
     </SheetBody>
   )
@@ -856,36 +854,44 @@ function WorkoutDetail({ id }: { id: ID }) {
   const addExercise = () => openExercisePicker(e => addSet(e.id))
   return (
     <div class="screen with-bar">
-      <NavBar title={dayMonth(w.startedAt)} right={<button class="navbtn" onClick={saveTemplate} aria-label="Save as template"><Icon name="download" /></button>} />
-      <Card onClick={rename}>
-        <div class="hstack">
+      <NavBar title={dayMonth(w.startedAt)} right={<button class="navbtn round tint" onClick={saveTemplate} aria-label="Save as template"><Icon name="trayDown" size={22} /></button>} />
+      <div class="list" style="margin-top:12px">
+        <button class="row" onClick={rename}>
           <div class="grow">
-            <div style="font-size:19px">{w.name}</div>
-            <div class="caption">{weekdayLong(w.startedAt)} {dayMonth(w.startedAt)} {time(w.startedAt)}</div>
+            <div>{w.name}</div>
+            <div class="caption">{longDateTime(w.startedAt)}</div>
           </div>
-          <Icon name="edit" size={18} class="sub" />
-        </div>
-      </Card>
+          <Icon name="edit" size={17} class="sub" />
+        </button>
+      </div>
       {exercisesOf(w).map(ex => {
         const e = exOf(ex)
         const sets = setsFor(w, ex)
         const tag = tags.get(ex)
         let n = 0
         return (
-          <div class={'ex-card' + (tag ? ' superset' : '')} style={tag ? `--ss:${tag.color}` : ''}>
-            <div class="ex-head">
-              {tag && <span class="ss-tag" style={`background:${tag.color}`}>{tag.letter}</span>}
-              <button class="ex-name" onClick={() => e && push(() => <ExerciseDetail id={e.id} />)}>{e?.name ?? 'Exercise'}</button>
+          <>
+            <div class="section-label plain">
+              {tag && <div class="hstack caption" style={`color:${tag.color};gap:6px;margin-bottom:4px`}><Icon name="link" size={13} />Superset {tag.letter}</div>}
+              <button onClick={() => e && push(() => <ExerciseDetail id={e.id} />)}>{e?.name ?? 'Exercise'}</button>
             </div>
-            {sets.map(s => <HistSetRow w={w} set={s} number={s.isWarmup ? 0 : ++n} />)}
-            <button class="add-set" onClick={() => addSet(ex)}><Icon name="plus" size={16} />Add set</button>
-          </div>
+            <div class="list sets" style={tag ? `--ss:${tag.color}` : ''}>
+              {sets.map(s => <HistSetRow w={w} set={s} number={s.isWarmup ? 0 : ++n} />)}
+              <button class="row add-set" onClick={() => addSet(ex)}><Icon name="plus" size={20} />Add set</button>
+            </div>
+          </>
         )
       })}
-      <button class="btn secondary mb" onClick={addExercise}><Icon name="plus" />Add exercise</button>
+      <div class="list" style="margin-top:20px">
+        <button class="row tint" style="font-weight:600;gap:10px" onClick={addExercise}><Icon name="circlePlusFill" size={22} />Add exercise</button>
+      </div>
       <div class="section-label">Notes</div>
-      <textarea class="field mb" placeholder="Notes" value={w.notes} onInput={e => { const v = (e.target as HTMLTextAreaElement).value; update(() => { w.notes = v }) }} />
-      <button class="btn danger" onClick={() => deleteWorkout(w, pop)}><Icon name="trash" size={18} />Delete workout</button>
+      <div class="list">
+        <textarea class="notes" rows={1} placeholder="Notes" value={w.notes} onInput={e => { const t = e.target as HTMLTextAreaElement; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 160) + 'px'; const v = t.value; update(() => { w.notes = v }) }} />
+      </div>
+      <div class="list">
+        <button class="row red" style="gap:10px" onClick={() => deleteWorkout(w, pop)}><Icon name="trash" size={20} />Delete workout</button>
+      </div>
     </div>
   )
 }
@@ -904,16 +910,19 @@ function HistSetRow({ w, set, number }: { w: Workout; set: WSet; number: number 
   })
   const p = cardio ? pace(set.reps, set.distance) : null
   return (
-    <div class="set-row" style="grid-template-columns:34px 1fr 1fr">
-      <button class={'set-num' + (set.isWarmup ? ' warm' : '')} onClick={kind}>{set.isWarmup ? 'W' : number}</button>
-      {cardio
-        ? <button class="set-val" onClick={edit}>{fmt(set.distance)}<small>km</small></button>
-        : <button class="set-val" onClick={edit}>{fmt(set.weight)}<small>kg</small></button>}
-      <button class="set-val" onClick={edit} style="position:relative">
-        {cardio || e?.isTimed ? duration(set.reps) : <>{set.reps}<small>reps</small></>}
-        {set.isPR && <span class="gold" style="position:absolute;right:6px;top:50%;transform:translateY(-50%)"><Icon name="trophy" size={14} fill="currentColor" /></span>}
-      </button>
-      {p && <div class="set-last">{p}</div>}
+    <div class="set-row">
+      <div class="set-main">
+        <button class={'set-num' + (set.isWarmup ? ' warm' : '')} onClick={kind}>{set.isWarmup ? 'W' : number}</button>
+        {cardio
+          ? <button class="set-val" onClick={edit}>{fmt(set.distance)}<small>km</small></button>
+          : <button class="set-val" onClick={edit}>{fmt(set.weight)}<small>kg</small></button>}
+        <span class="spacer" />
+        {cardio
+          ? <button class="set-val right" onClick={edit}><span>{duration(set.reps)}</span>{p && <span class="pace">{p}</span>}</button>
+          : <button class="set-val" onClick={edit}>{e?.isTimed ? duration(set.reps) : <>{set.reps}<small>reps</small></>}</button>}
+        <span class="spacer" />
+        {set.isPR && <span class="set-pr"><Icon name="trophy" size={14} fill="currentColor" />PR</span>}
+      </div>
     </div>
   )
 }

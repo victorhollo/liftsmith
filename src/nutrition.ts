@@ -1,6 +1,6 @@
 // Food maths: macros, units ("2 cookies (30 g)"), recipes, meals.
 import { Food, FoodEntry, Recipe, PlanEntry, S, foodOf, recipeOf, memo } from './model'
-import { trim, startOfDay, addDays } from './util'
+import { trim, rawTrim, startOfDay, addDays } from './util'
 
 export interface Macros { kcal: number; protein: number; carbs: number; fat: number }
 export const zero = (): Macros => ({ kcal: 0, protein: 0, carbs: 0, fat: 0 })
@@ -42,7 +42,7 @@ export function parseUnits(text: string): Unit[] {
     return [{ name: part.slice(0, i).trim(), grams: g }]
   })
 }
-export const formatUnits = (u: Unit[]) => u.map(x => `${x.name}=${trim(x.grams, 4)}`).join(';')
+export const formatUnits = (u: Unit[]) => u.map(x => `${x.name}=${rawTrim(x.grams, 4)}`).join(';')
 const abbreviations = new Set(['tbsp', 'tsp', 'dl', 'cl', 'ml', 'g', 'kg'])
 export function pluralUnit(name: string, count: number): string {
   const n = name.toLowerCase()

@@ -3,7 +3,7 @@ import { useRef, useState } from 'preact/hooks'
 import { S, Food, Recipe, PlanEntry, update, useStore, newId, foodOf, recipeOf } from '../model'
 import { Macros, meals, total, planMacros, planName, planOn, perServing, scale, describe, unitLabel, foodGroups } from '../nutrition'
 import { searchList } from '../search'
-import { startOfDay, addDays, weekStart, dayMonth, weekdayLong, trim, whole, now, toDateInput, fromDateInput } from '../util'
+import { fixed, startOfDay, addDays, weekStart, dayMonth, weekdayLong, trim, whole, now, toDateInput, fromDateInput } from '../util'
 import { Icon, Card, Bar, SearchField, SheetBody, SheetHead, Stepper, actionSheet, openSheet, push, toast } from '../ui'
 import { currentTargets } from '../stats'
 import { openStack, SheetNav, StackHead } from './stack'
@@ -11,7 +11,7 @@ import { openFoodPicker, macroLine, MACRO_COLORS } from './picker'
 import { WeekStrip, addEntry } from './diary'
 import { RecipeDetail } from './recipes'
 
-const g1 = (v: number) => (v === Math.round(v) ? String(whole(v)) : v.toFixed(1))
+const g1 = (v: number) => (v === Math.round(v) ? String(whole(v)) : fixed(v, 1))
 const noon = (day: number) => startOfDay(day) + 12 * 3_600_000
 const isFuture = (t: number) => startOfDay(t) > startOfDay(now())
 const isoWeek = (t: number) => {

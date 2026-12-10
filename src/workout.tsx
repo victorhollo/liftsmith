@@ -10,7 +10,7 @@ import {
 } from './stats'
 import { fmt, thousands, now, weekStart, clock, vibrate, plural } from './util'
 import {
-  Icon, NavBar, Card, CardTitle, Ring, Stepper, Bar, Wheel, SearchField, openSheet, SheetHead, SheetBody, actionSheet, choiceDialog,
+  Icon, NavBar, Card, CardTitle, Ring, HoldButton, Stepper, Bar, Wheel, SearchField, openSheet, SheetHead, SheetBody, actionSheet, choiceDialog,
   promptDialog, toast, push, useTick, useReorder, move as moveItem,
 } from './ui'
 import { useTimer, startRest, addRest, stopRest, stopRestIfStartedBy, restSecondsFor, unlockAudio } from './timer'
@@ -46,13 +46,13 @@ function Home() {
     moveItem(templates, from, to).forEach((t, i) => { t.position = i })
   }))
   return (
-    <div class="screen">
-      <div class="hstack" style="margin-top:6px">
-        <span class="sub grow">{greeting()}</span>
-        {streak > 0 && <span class="pill gold"><Icon name="flame" size={15} fill="currentColor" />{streak} week streak</span>}
-        <button class="iconbtn filled" onClick={openSettings} aria-label="Settings"><Icon name="settings" /></button>
+    <div class="screen home">
+      <div class="hstack" style="margin-top:8px;min-height:30px">
+        <span class="sub grow" style="font-size:15px">{greeting()}</span>
+        {streak > 0 && <span class="streak"><Icon name="flameFill" size={13} />{streak} week streak</span>}
+        <button class="gear" onClick={openSettings} aria-label="Settings"><Icon name="gearFill" size={22} /></button>
       </div>
-      <h1 class="bigtitle">Ready to train?</h1>
+      <h1 class="bigtitle" style="margin:4px 0 24px">Ready to train?</h1>
 
       {!standalone() && !S.settings.installHintHidden && (
         <div class="hint-box hstack" style="align-items:flex-start">
@@ -64,18 +64,18 @@ function Home() {
 
       <Card>
         <div class="hstack" style="gap:12px">
-          <Ring value={done / Math.max(goal, 1)} size={58} stroke={8}>
+          <Ring value={done / Math.max(goal, 1)} size={58} stroke={8} color="url(#oliveGradient)" track="rgba(0,0,0,0.08)">
             {done >= goal ? <Icon name="check" class="olive" /> : <b class="num" style="font-size:15px">{done}/{goal}</b>}
           </Ring>
           <div class="grow">
-            <div>Weekly goal</div>
-            <div class="sub small">{done >= goal ? 'Done this week. Nice work!' : `${goal - done} more this week`}</div>
+            <div class="ellipsis">Weekly goal</div>
+            <div class="sub" style="font-size:15px">{done >= goal ? 'Done this week. Nice work!' : `${goal - done} more this week`}</div>
           </div>
-          <Stepper value={goal} min={1} max={7} onChange={v => update(s => { s.settings.weeklyGoal = v })} />
+          <Stepper bare value={goal} min={1} max={7} onChange={v => update(s => { s.settings.weeklyGoal = v })} />
         </div>
       </Card>
 
-      <button class="btn mb" onClick={startEmpty}><Icon name="plus" />Start empty workout</button>
+      <button class="btn" style="margin-bottom:24px" onClick={startEmpty}><Icon name="plus" />Start empty workout</button>
 
       {stalled.length > 0 && (
         <Card>
@@ -91,9 +91,9 @@ function Home() {
 
       {finishedWorkouts().length > 0 && <RecoveryCard />}
 
-      <div class="section-label">Templates</div>
+      <div class="section-title">Templates</div>
       {templates.length === 0 && (
-        <p class="sub small" style="padding:0 4px">Finish a workout, then open it in History and tap “Save as template” to reuse it in one tap.</p>
+        <p class="card sub" style="font-size:15px">Finish a workout, then open it in History and tap “Save as template” to reuse it in one tap.</p>
       )}
       {templates.map((t, i) => (
         <div ref={reorder.ref(i)} style={reorder.style(i)} class={reorder.drag?.index === i ? 'dragging' : ''}>
@@ -115,16 +115,15 @@ function TemplateCard({ t, onGrip }: { t: Template; onGrip: (e: PointerEvent) =>
     }) }],
   })
   return (
-    <div class="card hstack" style="padding:6px 6px 6px 4px;gap:4px">
-      <span class="drag-handle" onPointerDown={e => onGrip(e as unknown as PointerEvent)} aria-label="Drag to reorder"><Icon name="grip" size={18} /></span>
-      <button class="grow hstack" style="padding:10px 0;min-width:0" onClick={() => startTemplate(t)}>
+    <div class="card hstack" style="padding:0 6px 0 16px;gap:12px;margin-bottom:12px">
+      <HoldButton class="grow hstack" style="padding:16px 0;min-width:0" onTap={() => startTemplate(t)} onHold={onGrip}>
         <div class="grow" style="min-width:0">
           <div class="ellipsis">{t.name}</div>
-          <div class="sub small">{exercises} exercises · {sets} sets</div>
+          <div class="sub" style="font-size:15px;margin-top:4px">{exercises} exercises · {sets} sets</div>
         </div>
-        <Icon name="play" size={18} class="olive" fill="currentColor" />
-      </button>
-      <button class="iconbtn" onClick={options} aria-label={`Options for ${t.name}`}><Icon name="more" /></button>
+        <Icon name="playFill" size={20} class="mint" />
+      </HoldButton>
+      <button class="iconbtn" style="width:44px;height:44px;color:var(--sub)" onClick={options} aria-label={`Options for ${t.name}`}><Icon name="more" size={22} /></button>
     </div>
   )
 }
@@ -136,18 +135,21 @@ function RecoveryCard() {
   const pick = bestTemplate(new Set(fresh))
   return (
     <Card>
-      <CardTitle icon={fresh.length ? 'zap' : 'moon'}>{fresh.length ? 'Ready to train' : 'Rest day?'}</CardTitle>
+      <div class="hstack" style="gap:10px;margin-bottom:12px">
+        {fresh.length ? <Icon name="boltHeart" size={22} /> : <Icon name="moon" size={20} fill="currentColor" />}
+        <span>{fresh.length ? 'Ready to train' : 'Rest day?'}</span>
+      </div>
       {fresh.length === 0
-        ? <p class="sub small">Every muscle group is still recovering. Rest, or do some light cardio.</p>
-        : <div class="chips wrap">{fresh.map(m => <span class="pill">{m}</span>)}</div>}
+        ? <p class="sub" style="font-size:15px">Every muscle group is still recovering. Rest, or do some light cardio.</p>
+        : <div class="muscle-grid">{fresh.map(m => <span>{m}</span>)}</div>}
       {tired.length > 0 && (
-        <p class="gold caption hstack" style="margin-top:10px;align-items:flex-start"><Icon name="clock" size={14} />
+        <p class="gold caption hstack" style="margin-top:12px;align-items:flex-start;gap:8px"><Icon name="hourglass" size={14} stroke={2.4} />
           <span>Recovering: {tired.map(m => `${m} ${recoveryWait(rest[m])}`).join(' · ')}</span></p>
       )}
       {pick && (
-        <button class="hstack" style="width:100%;margin-top:12px;padding:12px;border-radius:14px;background:var(--fill)" onClick={() => startTemplate(pick)}>
-          <div class="grow"><div class="caption sub">Good fit today</div><div>{pick.name}</div></div>
-          <Icon name="play" size={18} class="olive" fill="currentColor" />
+        <button class="hstack" style="width:100%;margin-top:12px;padding:12px;border-radius:14px;background:rgba(0,0,0,0.04)" onClick={() => startTemplate(pick)}>
+          <div class="grow"><div class="caption sub">Good fit today</div><div style="margin-top:2px">{pick.name}</div></div>
+          <Icon name="playFill" size={20} class="mint" />
         </button>
       )}
     </Card>
@@ -228,21 +230,25 @@ function ActiveWorkout({ w }: { w: Workout }) {
   return (
     <div class="screen with-bar">
       <NavBar
-        left={<button class="navbtn" style="color:var(--red)" onClick={discard}>Discard</button>}
-        title={<button class="hstack" style="justify-content:center;max-width:100%" onClick={rename}><span class="ellipsis">{w.name}</span><Icon name="edit" size={13} class="faint" /></button>}
-        right={<>
-          <button class="iconbtn" onClick={openSettings} aria-label="Rest time"><Icon name="timer" /></button>
-          <button class="navbtn strong" disabled={!anyDone} style={anyDone ? '' : 'opacity:.4'} onClick={finish}>Finish</button>
-        </>}
+        left={<button class="navbtn tint" onClick={discard}>Discard</button>}
+        title={<button class="hstack" style="justify-content:center;max-width:100%;gap:4px" onClick={rename}><span class="ellipsis">{w.name}</span><Icon name="edit" size={13} class="sub" /></button>}
+        right={<span class="navbtn group tint">
+          <button onClick={openSettings} aria-label="Rest time"><Icon name="timer" size={22} /></button>
+          <button style={'font-weight:700' + (anyDone ? '' : ';opacity:.4')} disabled={!anyDone} onClick={finish}>Finish</button>
+        </span>}
       />
       <SummaryHeader w={w} />
       {bs.map((b, i) => (
         <ExerciseCard key={b.ex} w={w} ex={b.ex} sets={b.sets} position={i} count={bs.length} tag={tags.get(b.ex)} next={next} />
       ))}
-      <button class="btn secondary mb" onClick={addExercise}><Icon name="plus" />Add exercise</button>
+      <div class="list" style="margin-top:20px">
+        <button class="row tint" style="font-weight:600;gap:10px" onClick={addExercise}><Icon name="circlePlusFill" size={22} />Add exercise</button>
+      </div>
       <div class="section-label">Notes</div>
-      <textarea class="field" rows={3} placeholder="How did it feel? Anything to remember?" value={w.notes}
-        onInput={e => { w.notes = (e.target as HTMLTextAreaElement).value; update(() => {}) }} />
+      <div class="list">
+        <textarea class="notes" rows={2} placeholder="How did it feel? Anything to remember?" value={w.notes}
+          onInput={e => { const t = e.target as HTMLTextAreaElement; w.notes = t.value; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 160) + 'px'; update(() => {}) }} />
+      </div>
       <RestBar />
     </div>
   )
@@ -252,10 +258,12 @@ function SummaryHeader({ w }: { w: Workout }) {
   useTick(1000)
   const secs = Math.max(0, Math.floor((now() - w.startedAt) / 1000))
   return (
-    <Card class="tight">
+    <Card>
       <div class="summary-bar">
         <div><div class="v">{clock(secs)}</div><div class="l">Time</div></div>
+        <i />
         <div><div class="v">{thousands(Math.round(totalVolume(w)))}</div><div class="l">Volume (kg)</div></div>
+        <i />
         <div><div class="v">{w.sets.filter(s => s.isDone).length}</div><div class="l">Sets done</div></div>
       </div>
     </Card>
@@ -314,42 +322,44 @@ function ExerciseCard({ w, ex, sets, position, count, tag, next }: { w: Workout;
   }
 
   return (
-    <div class={'ex-card' + (tag ? ' superset' : '')} style={tag ? `--ss:${tag.color}` : ''}>
-      {tag && (
-        <div class="hstack caption" style={`color:${tag.color};padding:0 4px 6px`}>
-          <span class="ss-tag" style={`background:${tag.color}`}>{tag.letter}</span>
-          Superset{tag.isNow ? ' · up next' : ''}
+    <div class="ex-block">
+      <div class="ex-headbox">
+        {tag && (
+          <div class="hstack caption" style={`color:${tag.color};gap:6px`}>
+            <Icon name="link" size={13} />Superset {tag.letter}
+            {tag.isNow && <span class="ss-now" style={`background:${tag.color}`}>Now {tag.letter}</span>}
+          </div>
+        )}
+        <div class="ex-head">
+          <button class="ex-name hstack" style="gap:4px" onClick={showProgress}>
+            <span class="ellipsis">{e.name}</span><Icon name="chevronRight" size={13} class="sub" stroke={2.4} />
+          </button>
+          <span class="muscle-chip">{e.muscle}</span>
+          <button class="ex-menu" onClick={menu} aria-label={`Options for ${e.name}`}><Icon name="ellipsisCircle" size={26} /></button>
         </div>
-      )}
-      <div class="ex-head">
-        <button class="ex-name hstack" style="gap:4px" onClick={showProgress}>
-          <span class="ellipsis">{e.name}</span><Icon name="chevronRight" size={15} class="faint" />
-        </button>
-        <span class="muscle-chip">{e.muscle}</span>
-        <button class="iconbtn filled" onClick={menu} aria-label={`Options for ${e.name}`}><Icon name="more" /></button>
+        {(e.restSeconds > 0 || e.note) && (
+          <div class="ex-line">
+            {e.restSeconds > 0 && <span class="hstack olive" style="gap:4px"><Icon name="timer" size={13} />{duration(e.restSeconds)} rest</span>}
+            {e.note && <button class="hstack" style="gap:4px;text-align:left;align-items:flex-start" onClick={editNote}><Icon name="note" size={13} />{e.note}</button>}
+          </div>
+        )}
+        {plateau && <div class="ex-line gold"><Icon name="flat" size={13} />Stuck {plateau.weeks} weeks: try {fmt(plateau.deload)} kg this week, or other reps</div>}
+        {sug && canApply && (
+          <div><button class="chip-suggest" onClick={apply}><Icon name="sparkles" size={13} />Try {setText(e, sug.weight, sug.reps, sug.distance)} · last {sug.last}</button></div>
+        )}
       </div>
-      {(e.restSeconds > 0 || e.note) && (
-        <div class="ex-line">
-          {e.restSeconds > 0 && <span class="hstack" style="gap:4px"><Icon name="timer" size={13} />{duration(e.restSeconds)} rest</span>}
-          {e.note && <button class="hstack" style="gap:4px;text-align:left" onClick={editNote}><Icon name="note" size={13} />{e.note}</button>}
-        </div>
-      )}
-      {plateau && <div class="ex-line gold"><Icon name="flat" size={13} />Stuck {plateau.weeks} weeks: try {fmt(plateau.deload)} kg this week, or other reps</div>}
-      {sug && canApply && (
-        <div style="padding:0 4px 8px">
-          <button class="chip-suggest" onClick={apply}><Icon name="sparkles" size={14} />Try {setText(e, sug.weight, sug.reps, sug.distance)} · last {sug.last}</button>
-        </div>
-      )}
-      {sets.map(s => {
-        const number = numbers.get(s.id) ?? 0
-        return <SetRow key={s.id} w={w} e={e} set={s} number={number} isNext={!!tag && s === next} previous={s.isWarmup ? undefined : last[number - 1]} />
-      })}
-      <button class="add-set" onClick={addSet}><Icon name="plus" size={16} />Add set</button>
+      <div class="list sets" style={tag ? `--ss:${tag.color}` : ''}>
+        {sets.map(s => {
+          const number = numbers.get(s.id) ?? 0
+          return <SetRow key={s.id} w={w} e={e} set={s} number={number} isNext={!!tag && s === next} previous={s.isWarmup ? undefined : last[number - 1]} tag={tag?.color} />
+        })}
+        <button class="row add-set" onClick={addSet}><Icon name="plus" size={20} />Add set</button>
+      </div>
     </div>
   )
 }
 
-function SetRow({ w, e, set, number, isNext, previous }: { w: Workout; e: Exercise; set: WSet; number: number; isNext: boolean; previous?: string }) {
+function SetRow({ w, e, set, number, isNext, previous, tag }: { w: Workout; e: Exercise; set: WSet; number: number; isNext: boolean; previous?: string; tag?: string }) {
   const edit = () => openSetEditor(w, set, number)
   const kind = () => actionSheet({
     title: set.isWarmup ? 'Warm-up set' : `Set ${number}`,
@@ -370,23 +380,26 @@ function SetRow({ w, e, set, number, isNext, previous }: { w: Workout; e: Exerci
     } else stopRestIfStartedBy(set.id)
   }
   const cardio = isCardio(e)
+  const p = cardio ? pace(set.reps, set.distance) : null
   return (
-    <>
-      <div class={'set-row' + (set.isDone ? ' done' : isNext ? ' next' : '')}>
-        <button class={'set-num' + (set.isWarmup ? ' warm' : '')} onClick={kind}>{set.isWarmup ? 'W' : number}</button>
+    <div class={'set-row' + (set.isDone ? ' done' : isNext ? ' next' : '')} style={isNext && tag ? `--next:${tag}` : ''}>
+      <div class="set-main">
+        <button class={'set-num' + (set.isWarmup ? ' warm' : set.isDone ? ' on' : '')} onClick={kind}>{set.isWarmup ? 'W' : number}</button>
         {cardio
           ? <button class="set-val" onClick={edit}>{fmt(set.distance)}<small>km</small></button>
           : <button class="set-val" onClick={edit}>{fmt(set.weight)}<small>kg</small></button>}
-        <button class="set-val" onClick={edit} style="position:relative">
-          {cardio || e.isTimed ? duration(set.reps) : <>{set.reps}<small>reps</small></>}
-          {set.isPR && <span class="gold" style="position:absolute;right:6px;top:50%;transform:translateY(-50%)"><Icon name="trophy" size={14} fill="currentColor" /></span>}
+        <span class="spacer" />
+        {cardio
+          ? <button class="set-val right" onClick={edit}><span>{duration(set.reps)}</span>{p && <span class="pace">{p}</span>}</button>
+          : <button class="set-val" onClick={edit}>{e.isTimed ? duration(set.reps) : <>{set.reps}<small>reps</small></>}</button>}
+        <span class="spacer" />
+        {set.isPR && <span class="set-pr"><Icon name="trophy" size={14} fill="currentColor" />PR</span>}
+        <button class={'set-check' + (set.isDone ? ' on' : '')} onClick={tick} aria-label={set.isDone ? 'Untick set' : 'Tick off set'}>
+          {set.isDone ? <Icon name="checkCircleFill" size={30} /> : <Icon name="circleOutline" size={30} />}
         </button>
-        <button class={'set-check' + (set.isDone ? ' on' : '')} onClick={tick} aria-label={set.isDone ? 'Untick set' : 'Tick off set'}><Icon name="check" size={20} stroke={3} /></button>
-        {(previous || (cardio && pace(set.reps, set.distance))) && (
-          <div class="set-last">{previous ? `last ${previous}` : ''}{cardio && pace(set.reps, set.distance) ? `${previous ? ' · ' : ''}${pace(set.reps, set.distance)}` : ''}</div>
-        )}
       </div>
-    </>
+      {previous && <div class="set-last">last {previous}</div>}
+    </div>
   )
 }
 
