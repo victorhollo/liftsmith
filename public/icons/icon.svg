@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1024 1024">
+  <!-- Generator: Adobe Illustrator 30.6.0, SVG Export Plug-In . SVG Version: 2.1.4 Build 109)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: #3e442a;
+      }
+
+      .st1 {
+        fill: #efe7bd;
+      }
+    </style>
+  </defs>
+  <g id="Layer_1">
+    <rect class="st0" width="1024" height="1024"/>
+  </g>
+  <g id="Layer_2">
+    <rect class="st1" x="276.74" y="479.51" width="472.97" height="61.32" rx="20" ry="20" transform="translate(-204.78 419.89) rotate(-37.66)"/>
+    <rect class="st1" x="627.52" y="298.77" width="232.59" height="68.02" rx="20" ry="20" transform="translate(934.8584 1124.9269) rotate(-127.6627)"/>
+    <rect class="st1" x="755" y="239.86" width="130.26" height="68.02" rx="20" ry="20" transform="translate(1104.4302 1090.4453) rotate(-127.6627)"/>
+    <rect class="st1" x="164.06" y="652.93" width="232.59" height="68.02" rx="20" ry="20" transform="translate(652.85 45.28) rotate(52.34)"/>
+    <rect class="st1" x="139.66" y="711.26" width="130.26" height="68.02" rx="20" ry="20" transform="translate(669.63 127.78) rotate(52.34)"/>
+  </g>
+</svg>
